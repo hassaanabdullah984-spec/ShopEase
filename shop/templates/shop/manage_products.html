@@ -1,0 +1,145 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}Manage Products - ShopEase{% endblock %}
+
+{% block content %}
+
+<div class="manage-page">
+
+    <div class="manage-header">
+        <div>
+            <span class="manage-label">STORE INVENTORY</span>
+            <h1>Manage Products</h1>
+            <p>View and manage all products available in your store.</p>
+        </div>
+
+        <a href="{% url 'add_product' %}" class="manage-add-btn">
+            + Add Product
+        </a>
+    </div>
+
+    <div class="manage-info-card">
+        <div class="manage-info-icon">📦</div>
+        <div>
+            <strong>Product Inventory</strong>
+            <p>Manage product information and monitor available stock.</p>
+        </div>
+    </div>
+
+    <div class="manage-table-card">
+
+        <div class="manage-table-heading">
+            <h2>All Products</h2>
+            <span>Product List</span>
+        </div>
+
+        {% if products %}
+
+        <div class="manage-table-wrapper">
+
+            <table class="manage-table">
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Description</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for product in products %}
+
+                    <tr>
+
+                        <td>
+                            <div class="manage-product-cell">
+
+                                {% if product.image %}
+                                    <img src="{{ product.image }}"
+                                         alt="{{ product.name }}">
+                                {% else %}
+                                    <div class="manage-no-image">🛍️</div>
+                                {% endif %}
+
+                                <strong>{{ product.name }}</strong>
+
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="manage-category">
+                                {{ product.category }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong>Rs. {{ product.price }}</strong>
+                        </td>
+
+                        <td>
+                            {% if product.stock == 0 %}
+                                <span class="stock-out">Out of Stock</span>
+                            {% elif product.stock <= 5 %}
+                                <span class="stock-low">{{ product.stock }} left</span>
+                            {% else %}
+                                <span class="stock-available">{{ product.stock }} available</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="manage-description">
+                            {{ product.description|default:"No description"|truncatechars:45 }}
+                        </td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{% url 'delete_product' product.product_id %}"
+                                  onsubmit="return confirm('Are you sure you want to delete this product?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="manage-delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="manage-empty">
+            <div>📦</div>
+            <h3>No Products Found</h3>
+            <p>Your store does not have any products yet.</p>
+
+            <a href="{% url 'add_product' %}" class="manage-add-btn">
+                Add Your First Product
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="manage-back-link">
+        <a href="{% url 'admin_dashboard' %}">← Back to Dashboard</a>
+    </div>
+
+</div>
+
+{% endblock %}

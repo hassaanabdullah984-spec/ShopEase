@@ -1,0 +1,169 @@
+```html
+{% extends "shop/base.html" %}
+
+{% block title %}Login - ShopEase{% endblock %}
+
+{% block content %}
+
+<div class="login-page">
+
+    <div class="login-banner">
+        <div class="login-banner-content">
+            <span class="login-tag">WELCOME BACK</span>
+
+            <h1>Shopping made simple.</h1>
+
+            <p>
+                Sign in to discover great products, manage your cart
+                and enjoy convenient shopping.
+            </p>
+
+            <div class="login-benefits">
+                <div>✓ Explore quality products</div>
+                <div>✓ Manage your shopping cart</div>
+                <div>✓ Track your orders</div>
+            </div>
+        </div>
+
+        <div class="login-shopping-icon">🛍️</div>
+    </div>
+
+    <div class="login-card">
+
+        <div class="login-card-icon">S</div>
+
+        <h2>Welcome Back!</h2>
+
+        <p class="login-subtitle">
+            Enter your details to access your account.
+        </p>
+
+        <!-- LOGIN ERROR AND SUCCESS MESSAGES -->
+        {% if messages %}
+            <div class="login-messages">
+
+                {% for message in messages %}
+
+                    <div class="login-alert {{ message.tags }}"
+                         role="alert">
+
+                        {% if 'error' in message.tags %}
+                            ⚠️
+                        {% elif 'success' in message.tags %}
+                            ✓
+                        {% endif %}
+
+                        {{ message }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        {% endif %}
+
+        <!-- LOGIN FORM -->
+        <form method="POST" action="{% url 'login' %}">
+
+            {% csrf_token %}
+
+            <div class="login-field">
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    autofocus
+                    required
+                >
+
+            </div>
+
+            <div class="login-field">
+
+                <label for="password">Password</label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        id="togglePassword"
+                        class="password-toggle"
+                        aria-label="Show password"
+                    >
+                        Show
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button type="submit" class="login-submit">
+                Sign In →
+            </button>
+
+        </form>
+
+        <div class="login-divider">
+            <span>NEW TO SHOEASE?</span>
+        </div>
+
+        <a href="{% url 'register' %}" class="create-account">
+            Create Your Account
+        </a>
+
+        <p class="login-footer-text">
+            By signing in, you agree to use ShopEase responsibly.
+        </p>
+
+    </div>
+
+</div>
+
+<!-- PASSWORD VISIBILITY SCRIPT -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const password = document.getElementById("password");
+
+    const toggle = document.getElementById("togglePassword");
+
+    if (password && toggle) {
+
+        toggle.addEventListener("click", function () {
+
+            const showing = password.type === "text";
+
+            password.type = showing ? "password" : "text";
+
+            toggle.textContent = showing ? "Show" : "Hide";
+
+            toggle.setAttribute(
+                "aria-label",
+                showing ? "Show password" : "Hide password"
+            );
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endblock %}
+```

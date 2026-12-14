@@ -1,0 +1,144 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}{{ product.name }} - ShopEase{% endblock %}
+
+{% block content %}
+
+<div class="product-detail-container">
+
+    <div class="product-detail-card">
+
+        <!-- Product Image -->
+        <div class="product-detail-image">
+            {% if product.image %}
+                <img src="{{ product.image }}" alt="{{ product.name }}">
+            {% else %}
+                <div class="no-product-image">
+                    📦 No Image Available
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Product Information -->
+        <div class="product-detail-info">
+
+            <span class="product-category">
+                {{ product.category }}
+            </span>
+
+            <h1>{{ product.name }}</h1>
+
+            <p class="product-brand">
+                Brand: {{ product.brand|default:"Not specified" }}
+            </p>
+
+            {% if product.rating %}
+                <div class="product-rating">
+                    ⭐ {{ product.rating }} / 5
+                </div>
+            {% endif %}
+
+            <h2 class="product-detail-price">
+                Rs. {{ product.price|floatformat:2 }}
+            </h2>
+
+            <!-- Stock -->
+            {% if product.stock > 0 %}
+                <p class="stock-available">
+                    In Stock: {{ product.stock }}
+                </p>
+            {% else %}
+                <p class="stock-unavailable">
+                    Out of Stock
+                </p>
+            {% endif %}
+
+            <!-- Description -->
+            <h3>Description</h3>
+            <p>
+                {{ product.description|default:"Explore this quality product from ShopEase." }}
+            </p>
+
+            <!-- Features -->
+            {% if product.features %}
+                <h3>Product Features</h3>
+                <ul>
+                    {% for feature in product.features %}
+                        <li>{{ feature }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <!-- Specifications -->
+            {% if product.specifications %}
+                <h3>Specifications</h3>
+
+                <table class="specifications-table">
+                    {% for key, value in product.specifications.items %}
+                        <tr>
+                            <th>{{ key }}</th>
+                            <td>{{ value }}</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            {% endif %}
+
+            <!-- Warranty -->
+            {% if product.warranty %}
+                <h3>Warranty</h3>
+                <p>{{ product.warranty }}</p>
+            {% endif %}
+
+            <!-- Customer and Admin Actions -->
+            {% if request.session.user_id %}
+
+                {% if request.session.role == "customer" %}
+
+                    {% if product.stock > 0 %}
+                        <form method="POST"
+                              action="{% url 'add_to_cart' product.product_id %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="detail-add-cart">
+                                🛒 Add to Cart
+                            </button>
+
+                        </form>
+                    {% else %}
+                        <button class="detail-out-stock" disabled>
+                            Out of Stock
+                        </button>
+                    {% endif %}
+
+                {% elif request.session.role == "admin" %}
+
+                    <a href="{% url 'manage_products' %}"
+                       class="detail-add-cart">
+                        Manage Products
+                    </a>
+
+                {% endif %}
+
+            {% else %}
+
+                <a href="{% url 'login' %}"
+                   class="detail-add-cart">
+                    Login to Purchase
+                </a>
+
+            {% endif %}
+
+            <!-- Back Button -->
+            <a href="{% url 'home' %}" class="back-to-shop">
+                ← Back to Shopping
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

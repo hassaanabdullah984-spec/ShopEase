@@ -1,0 +1,139 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ShopEase{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'shop/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- ================= NAVIGATION BAR ================= -->
+
+    <header class="navbar">
+
+        <div class="nav-container">
+
+            <a href="{% url 'home' %}" class="logo">
+                ShopEase
+            </a>
+
+            <nav class="nav-links">
+
+                {% if request.session.user_id %}
+
+                    <a href="{% url 'home' %}">Home</a>
+
+                    {% if request.session.role == "customer" %}
+                        <a href="{% url 'cart' %}">Shopping Cart</a>
+                    {% endif %}
+
+                    {% if request.session.role == "admin" %}
+                        <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+                        <a href="{% url 'manage_products' %}">Products</a>
+                    {% endif %}
+
+                    <a href="{% url 'logout' %}">Logout</a>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}">Login</a>
+
+                    <a href="{% url 'register' %}" class="nav-register">
+                        Create Account
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+        <!-- DJANGO SUCCESS AND ERROR MESSAGES -->
+
+        {% if messages %}
+
+            <div class="message-container">
+
+                {% for message in messages %}
+
+                    <div class="alert
+                        {% if 'error' in message.tags %}
+                            alert-error
+                        {% elif 'success' in message.tags %}
+                            alert-success
+                        {% elif 'warning' in message.tags %}
+                            alert-warning
+                        {% else %}
+                            alert-info
+                        {% endif %}"
+                        role="alert">
+
+                        <span class="alert-text">
+                            {{ message }}
+                        </span>
+
+                        <button
+                            type="button"
+                            class="alert-close"
+                            onclick="this.parentElement.remove()"
+                            aria-label="Close message">
+
+                            &times;
+
+                        </button>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- PAGE CONTENT -->
+
+        {% block content %}
+
+        {% endblock %}
+
+    </main>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer class="footer">
+
+        <p>&copy; 2026 ShopEase. All rights reserved.</p>
+
+        <p>Your trusted online shopping destination.</p>
+
+    </footer>
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script src="{% static 'shop/script.js' %}"></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

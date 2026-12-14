@@ -1,0 +1,59 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}Checkout - ShopEase{% endblock %}
+
+{% block content %}
+
+<div class="checkout-container">
+
+    <h1>Checkout</h1>
+
+    <p>Please review your order before placing it.</p>
+
+    <hr>
+
+    <h2>Order Summary</h2>
+
+    {% if cart_products %}
+
+        {% for product in cart_products %}
+
+            <div class="checkout-item">
+
+                <h3>{{ product.name }}</h3>
+
+                <p>Price: Rs. {{ product.price }}</p>
+
+                <p>Quantity: {{ product.quantity }}</p>
+
+                <p>Subtotal: Rs. {{ product.subtotal }}</p>
+
+            </div>
+
+            <hr>
+
+        {% endfor %}
+
+        <h2>Grand Total: Rs. {{ grand_total }}</h2>
+
+        <form method="POST" action="{% url 'checkout' %}">
+            {% csrf_token %}
+
+            <button type="submit" class="btn">
+                Place Order
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <h3>Your cart is empty.</h3>
+
+        <a href="{% url 'home' %}">Continue Shopping</a>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

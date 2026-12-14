@@ -1,0 +1,148 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}My Shopping Cart - ShopEase{% endblock %}
+
+{% block content %}
+
+<div class="cart-page">
+
+    <div class="cart-heading">
+        <div>
+            <span class="cart-label">YOUR SHOPPING</span>
+            <h1>Shopping Cart</h1>
+            <p>Review your items before placing your order.</p>
+        </div>
+
+        <a href="{% url 'home' %}" class="cart-continue">
+            ← Continue Shopping
+        </a>
+    </div>
+
+    {% if cart_items %}
+
+    <div class="cart-layout">
+
+        <div class="cart-items-section">
+
+            <div class="cart-section-title">
+                <h2>Your Items</h2>
+                <span>{{ cart_items|length }} item(s)</span>
+            </div>
+
+            {% for item in cart_items %}
+
+            <div class="cart-item">
+
+                <div class="cart-product-image">
+                    {% if item.image %}
+                        <img src="{{ item.image }}" alt="{{ item.name }}">
+                    {% else %}
+                        <div class="cart-image-placeholder">🛍️</div>
+                    {% endif %}
+                </div>
+
+                <div class="cart-product-details">
+                    <h3>{{ item.name }}</h3>
+                    <p>{{ item.category }}</p>
+                    <strong>Rs. {{ item.price }}</strong>
+                </div>
+
+                <div class="cart-quantity">
+                    <form method="POST"
+                          action="{% url 'update_cart' item.product_id %}">
+                        {% csrf_token %}
+
+                        <label for="quantity-{{ forloop.counter }}">Qty</label>
+
+                        <input
+                            id="quantity-{{ forloop.counter }}"
+                            type="number"
+                            name="quantity"
+                            value="{{ item.quantity }}"
+                            min="1"
+                            max="{{ item.stock }}"
+                            required
+                        >
+
+                        <button type="submit" class="cart-update-btn">
+                            Update
+                        </button>
+                    </form>
+                </div>
+
+                <div class="cart-item-total">
+                    <span>Subtotal</span>
+                    <strong>Rs. {{ item.subtotal }}</strong>
+
+                    <a href="{% url 'remove_from_cart' item.product_id %}"
+                       class="cart-remove">
+                        Remove
+                    </a>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <aside class="cart-summary">
+
+            <h2>Order Summary</h2>
+
+            <div class="cart-summary-row">
+                <span>Items</span>
+                <strong>{{ cart_items|length }}</strong>
+            </div>
+
+            <div class="cart-summary-row">
+                <span>Subtotal</span>
+                <strong>Rs. {{ total }}</strong>
+            </div>
+
+            <div class="cart-summary-row">
+                <span>Delivery</span>
+                <strong class="cart-free">Free</strong>
+            </div>
+
+            <div class="cart-summary-divider"></div>
+
+            <div class="cart-grand-total">
+                <span>Total Amount</span>
+                <strong>Rs. {{ total }}</strong>
+            </div>
+
+            <a href="{% url 'checkout' %}" class="cart-checkout-btn">
+                Proceed to Checkout →
+            </a>
+
+            <p class="cart-secure-note">
+                🔒 Your order will be processed securely.
+            </p>
+
+        </aside>
+
+    </div>
+
+    {% else %}
+
+    <div class="cart-empty">
+
+        <div class="cart-empty-icon">🛒</div>
+
+        <h2>Your cart is empty</h2>
+
+        <p>You haven't added any products to your shopping cart yet.</p>
+
+        <a href="{% url 'home' %}" class="cart-checkout-btn">
+            Start Shopping →
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

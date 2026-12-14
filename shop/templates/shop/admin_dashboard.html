@@ -1,0 +1,229 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}Admin Dashboard - ShopEase{% endblock %}
+
+{% block content %}
+
+<div class="admin-page">
+
+    <!-- WELCOME SECTION -->
+    <div class="admin-welcome">
+        <div>
+            <span class="admin-label">ADMINISTRATION</span>
+            <h1>Dashboard Overview</h1>
+            <p>Welcome back! Manage your ShopEase store from here.</p>
+        </div>
+
+        <a href="{% url 'add_product' %}" class="admin-add-btn">
+            + Add New Product
+        </a>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="admin-stats">
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon blue">📦</div>
+            <div>
+                <span>Total Products</span>
+                <h2>{{ total_products|default:"0" }}</h2>
+                <p>Products in your store</p>
+            </div>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon green">🛒</div>
+            <div>
+                <span>Total Orders</span>
+                <h2>{{ total_orders|default:"0" }}</h2>
+                <p>Orders received</p>
+            </div>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon purple">👥</div>
+            <div>
+                <span>Total Customers</span>
+                <h2>{{ total_customers|default:"0" }}</h2>
+                <p>Registered customers</p>
+            </div>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon orange">💰</div>
+            <div>
+                <span>Total Revenue</span>
+                <h2>Rs. {{ total_revenue|default:"0" }}</h2>
+                <p>Recorded order revenue</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- STORE MANAGEMENT -->
+    <div class="admin-section-heading">
+        <div>
+            <h2>Store Management</h2>
+            <p>Quick access to your store operations.</p>
+        </div>
+    </div>
+
+    <div class="admin-management-grid">
+
+        <a href="{% url 'manage_products' %}" class="admin-management-card">
+            <div class="admin-management-icon blue">📦</div>
+            <h3>Manage Products</h3>
+            <p>View, manage and remove products from your store.</p>
+            <span>Manage Products →</span>
+        </a>
+
+        <a href="{% url 'add_product' %}" class="admin-management-card">
+            <div class="admin-management-icon green">➕</div>
+            <h3>Add New Product</h3>
+            <p>Add new items with images, prices and stock details.</p>
+            <span>Add Product →</span>
+        </a>
+
+        <a href="{% url 'manage_products' %}" class="admin-management-card">
+            <div class="admin-management-icon purple">📊</div>
+            <h3>Inventory</h3>
+            <p>Review your available products and stock quantities.</p>
+            <span>View Inventory →</span>
+        </a>
+
+        <a href="{% url 'home' %}" class="admin-management-card">
+            <div class="admin-management-icon orange">🌐</div>
+            <h3>Visit Store</h3>
+            <p>View your customer-facing ShopEase storefront.</p>
+            <span>Open Store →</span>
+        </a>
+
+    </div>
+
+    <!-- CATEGORY-WISE PRODUCT AGGREGATION -->
+    <div class="admin-section-heading">
+        <div>
+            <h2>📊 Category-wise Product Report</h2>
+            <p>Product statistics generated using MongoDB aggregation.</p>
+        </div>
+    </div>
+
+    <div class="admin-report-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Total Products</th>
+                    <th>Average Price</th>
+                    <th>Total Stock</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in category_report %}
+                <tr>
+                    <td>{{ item.category|default:"Uncategorized" }}</td>
+                    <td>{{ item.totalProducts }}</td>
+                    <td>Rs. {{ item.averagePrice|floatformat:2 }}</td>
+                    <td>{{ item.totalStock }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No category data available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- CATEGORY-WISE SALES AGGREGATION -->
+    <div class="admin-section-heading">
+        <div>
+            <h2>💰 Category-wise Sales Report</h2>
+            <p>Sales and revenue calculated from customer orders.</p>
+        </div>
+    </div>
+
+    <div class="admin-report-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Products Sold</th>
+                    <th>Total Revenue</th>
+                    <th>Order Items</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in sales_report %}
+                <tr>
+                    <td>{{ item.category|default:"Uncategorized" }}</td>
+                    <td>{{ item.totalSold }}</td>
+                    <td>Rs. {{ item.totalRevenue|floatformat:2 }}</td>
+                    <td>{{ item.totalOrders }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No sales data available yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- BOTTOM NOTE -->
+    <div class="admin-bottom-note">
+        <span>🛡️</span>
+        <div>
+            <strong>ShopEase Administration</strong>
+            <p>Use the dashboard to manage products, monitor sales and analyze store performance.</p>
+        </div>
+    </div>
+
+</div>
+
+<style>
+.admin-report-table {
+    width: 100%;
+    overflow-x: auto;
+    margin: 15px 0 35px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.admin-report-table table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+.admin-report-table th,
+.admin-report-table td {
+    padding: 15px 18px;
+    text-align: left;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.admin-report-table th {
+    background: #f4f6fa;
+    color: #263248;
+    font-weight: 600;
+}
+
+.admin-report-table td {
+    color: #444444;
+}
+
+.admin-report-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.admin-report-table tbody tr:last-child td {
+    border-bottom: none;
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,61 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}Order Confirmed - ShopEase{% endblock %}
+
+{% block content %}
+
+<div class="success-page">
+
+    <div class="success-card">
+
+        <div class="success-icon">
+            ✓
+        </div>
+
+        <span class="success-label">ORDER CONFIRMED</span>
+
+        <h1>Thank You for Your Order!</h1>
+
+        <p class="success-description">
+            Your order has been placed successfully.
+            Thank you for shopping with ShopEase.
+        </p>
+
+        <div class="success-divider"></div>
+
+        <div class="success-details">
+
+            <div>
+                <span>Order Status</span>
+                <strong class="success-status">Confirmed</strong>
+            </div>
+
+            <div>
+                <span>Total Amount</span>
+                <strong>Rs. {{ total }}</strong>
+            </div>
+
+        </div>
+
+        <div class="success-message">
+            <span>📦</span>
+            <p>
+                Your order details have been saved.
+                Please keep shopping with us!
+            </p>
+        </div>
+
+        <a href="{% url 'home' %}" class="success-home-btn">
+            Continue Shopping →
+        </a>
+
+        <a href="{% url 'cart' %}" class="success-secondary-link">
+            View Shopping Cart
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

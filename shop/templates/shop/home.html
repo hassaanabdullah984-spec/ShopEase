@@ -1,0 +1,307 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}ShopEase - Online Shopping{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="shop-hero">
+    <div class="hero-content">
+        <span class="hero-label">WELCOME TO SHOEASE</span>
+        <h1>Discover Products<br>You'll Love.</h1>
+        <p>Explore quality products at great prices. Enjoy easy and convenient online shopping.</p>
+        <a href="#products" class="hero-button">Explore Products →</a>
+    </div>
+
+    <div class="hero-visual">
+        <div class="hero-emoji">🛍️</div>
+        <span>Shop Smart. Shop Easy.</span>
+    </div>
+</section>
+
+<!-- BENEFITS SECTION -->
+<section class="shop-benefits">
+
+    <div class="benefit-item">
+        <span>🚚</span>
+        <div>
+            <strong>Easy Shopping</strong>
+            <small>Simple online ordering</small>
+        </div>
+    </div>
+
+    <div class="benefit-item">
+        <span>💳</span>
+        <div>
+            <strong>Easy Checkout</strong>
+            <small>Convenient order placement</small>
+        </div>
+    </div>
+
+    <div class="benefit-item">
+        <span>⭐</span>
+        <div>
+            <strong>Quality Products</strong>
+            <small>Explore our collection</small>
+        </div>
+    </div>
+
+</section>
+
+<!-- PRODUCT TOOLBAR -->
+<section class="shop-toolbar" id="products">
+
+    <div>
+        <span class="page-label">OUR COLLECTION</span>
+        <h2>Explore Products</h2>
+        <p>Find something you need today.</p>
+    </div>
+
+    <div class="shop-search">
+        <input
+            type="search"
+            id="productSearch"
+            placeholder="Search products..."
+            aria-label="Search products"
+        >
+        <span>⌕</span>
+    </div>
+
+</section>
+
+<!-- PRODUCTS -->
+{% if products %}
+
+<div class="products-container modern-products">
+
+    {% for product in products %}
+
+    <article class="product-card modern-product-card"
+             data-name="{{ product.name|lower }}"
+             data-category="{{ product.category|lower }}">
+
+        <!-- PRODUCT IMAGE -->
+        <div class="product-image-wrapper">
+
+            {% if product.image %}
+                <img
+                    src="{{ product.image }}"
+                    alt="{{ product.name }}"
+                    class="product-image"
+                    loading="lazy"
+                >
+            {% else %}
+                <div class="no-image">
+                    <span>📦</span>
+                    <small>No Image Available</small>
+                </div>
+            {% endif %}
+
+            {% if product.stock > 0 %}
+                <span class="stock-label available">In Stock</span>
+            {% else %}
+                <span class="stock-label unavailable">Out of Stock</span>
+            {% endif %}
+
+        </div>
+
+        <!-- PRODUCT DETAILS -->
+        <div class="product-details">
+
+            <span class="product-category">
+                {{ product.category }}
+            </span>
+
+            <h3>{{ product.name }}</h3>
+
+            {% if product.brand %}
+                <p class="product-brand">
+                    Brand: {{ product.brand }}
+                </p>
+            {% endif %}
+
+            <p class="product-description">
+                {{ product.description|default:"Explore this quality product from ShopEase."|truncatechars:85 }}
+            </p>
+
+            <!-- PRICE AND STOCK -->
+            <div class="product-price-row">
+
+                <strong class="product-price">
+                    Rs. {{ product.price|floatformat:2 }}
+                </strong>
+
+                <span class="product-stock">
+                    {{ product.stock }} available
+                </span>
+
+            </div>
+
+            <!-- VIEW DETAILS BUTTON -->
+            <a href="{% url 'product_detail' product.product_id %}"
+               class="view-details-button">
+                👁 View Details
+            </a>
+
+            <!-- CUSTOMER AND ADMIN ACTIONS -->
+            {% if request.session.user_id %}
+
+                {% if request.session.role != "admin" %}
+
+                    {% if product.stock > 0 %}
+
+                        <form method="POST"
+                              action="{% url 'add_to_cart' product.product_id %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="product-cart-button">
+                                🛒 Add to Cart
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <button class="product-cart-button disabled-button"
+                                disabled>
+                            Out of Stock
+                        </button>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <a href="{% url 'manage_products' %}"
+                       class="product-cart-button admin-product-button">
+                        Manage Product
+                    </a>
+
+                {% endif %}
+
+            {% else %}
+
+                <a href="{% url 'login' %}"
+                   class="product-cart-button">
+                    Login to Purchase
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </article>
+
+    {% endfor %}
+
+</div>
+
+<!-- NO SEARCH RESULTS -->
+<div id="noSearchResults"
+     class="no-search-results"
+     style="display:none;">
+
+    <span>🔍</span>
+    <h3>No products found</h3>
+    <p>Try searching with another product name.</p>
+
+</div>
+
+{% else %}
+
+<!-- EMPTY PRODUCTS -->
+<div class="empty-products">
+    <span>🛍️</span>
+    <h2>No Products Available</h2>
+    <p>Our product collection is currently empty.</p>
+</div>
+
+{% endif %}
+
+<!-- PAGINATION -->
+{% if page_obj %}
+
+<div class="pagination">
+
+    {% if page_obj.has_previous %}
+        <a href="?page=1">First</a>
+
+        <a href="?page={{ page_obj.previous_page_number }}">
+            ← Previous
+        </a>
+    {% endif %}
+
+    <span>
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">
+            Next →
+        </a>
+
+        <a href="?page={{ page_obj.paginator.num_pages }}">
+            Last
+        </a>
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+<!-- PRODUCT SEARCH JAVASCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("productSearch");
+
+    const productCards = document.querySelectorAll(
+        ".modern-product-card"
+    );
+
+    const noResults = document.getElementById(
+        "noSearchResults"
+    );
+
+    if (!searchInput) return;
+
+    searchInput.addEventListener("input", function () {
+
+        const searchText = searchInput.value
+            .toLowerCase()
+            .trim();
+
+        let visibleCount = 0;
+
+        productCards.forEach(function (card) {
+
+            const name = card.dataset.name || "";
+            const category = card.dataset.category || "";
+
+            const matches =
+                name.includes(searchText) ||
+                category.includes(searchText);
+
+            card.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+        if (noResults) {
+
+            noResults.style.display =
+                visibleCount === 0 ? "block" : "none";
+
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

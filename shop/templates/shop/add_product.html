@@ -1,0 +1,193 @@
+
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}Add New Product - ShopEase{% endblock %}
+
+{% block content %}
+
+<div class="add-product-page">
+
+    <div class="add-product-header">
+        <div>
+            <span class="page-label">PRODUCT MANAGEMENT</span>
+            <h1>Add New Product</h1>
+            <p>Add a new item to your ShopEase online store.</p>
+        </div>
+
+        <a href="{% url 'manage_products' %}" class="back-products-btn">
+            ← Back to Products
+        </a>
+    </div>
+
+    <form method="POST" class="add-product-form">
+        {% csrf_token %}
+
+        <div class="form-section">
+            <div class="section-heading">
+                <div class="section-icon">📦</div>
+                <div>
+                    <h2>Basic Information</h2>
+                    <p>Enter the main details of your product.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+                    <label for="product-name">Product Name *</label>
+                    <input
+                        type="text"
+                        id="product-name"
+                        name="name"
+                        placeholder="e.g. Wireless Mouse"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="product-category">Category *</label>
+                    <input
+                        type="text"
+                        id="product-category"
+                        name="category"
+                        placeholder="e.g. Electronics"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="product-price">Price (Rs.) *</label>
+                    <input
+                        type="number"
+                        id="product-price"
+                        name="price"
+                        placeholder="e.g. 1500"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="product-stock">Stock Quantity *</label>
+                    <input
+                        type="number"
+                        id="product-stock"
+                        name="stock"
+                        placeholder="e.g. 25"
+                        min="0"
+                        step="1"
+                        required
+                    >
+                </div>
+
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="section-heading">
+                <div class="section-icon">🖼️</div>
+                <div>
+                    <h2>Product Image</h2>
+                    <p>Paste an image URL to display your product photo.</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="product-image">Product Image URL</label>
+                <input
+                    type="url"
+                    id="product-image"
+                    name="image"
+                    placeholder="https://example.com/product-image.jpg"
+                >
+                <small>Use a direct image URL starting with https://</small>
+            </div>
+
+            <div class="image-preview-box">
+                <img
+                    id="image-preview"
+                    src=""
+                    alt="Product preview"
+                    style="display:none;"
+                >
+
+                <div id="image-placeholder">
+                    <span>🖼️</span>
+                    <p>Product image preview</p>
+                    <small>Your image will appear here.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="section-heading">
+                <div class="section-icon">📝</div>
+                <div>
+                    <h2>Product Description</h2>
+                    <p>Tell customers more about this product.</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="product-description">Description</label>
+                <textarea
+                    id="product-description"
+                    name="description"
+                    rows="5"
+                    placeholder="Write a short and attractive product description..."
+                ></textarea>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{% url 'manage_products' %}" class="cancel-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="save-product-btn">
+                <span>＋</span> Save Product
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const imageInput = document.getElementById("product-image");
+    const imagePreview = document.getElementById("image-preview");
+    const imagePlaceholder = document.getElementById("image-placeholder");
+
+    imageInput.addEventListener("input", function () {
+
+        const imageUrl = imageInput.value.trim();
+
+        if (imageUrl) {
+            imagePreview.src = imageUrl;
+            imagePreview.style.display = "block";
+            imagePlaceholder.style.display = "none";
+        } else {
+            imagePreview.removeAttribute("src");
+            imagePreview.style.display = "none";
+            imagePlaceholder.style.display = "flex";
+        }
+    });
+
+    imagePreview.addEventListener("error", function () {
+        imagePreview.style.display = "none";
+        imagePlaceholder.style.display = "flex";
+    });
+
+    imagePreview.addEventListener("load", function () {
+        imagePreview.style.display = "block";
+        imagePlaceholder.style.display = "none";
+    });
+
+});
+</script>
+
+{% endblock %}
