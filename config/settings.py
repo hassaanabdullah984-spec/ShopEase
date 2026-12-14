@@ -20,7 +20,20 @@ if not SECRET_KEY:
 
 DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        "DJANGO_ALLOWED_HOSTS",
+        "127.0.0.1,localhost"
+    ).split(",")
+    if host.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    f"https://{host}"
+    for host in ALLOWED_HOSTS
+    if host not in ("127.0.0.1", "localhost")
+]
 
 
 # =========================================
@@ -34,7 +47,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-
     "shop",
 ]
 
@@ -133,7 +145,6 @@ USE_TZ = True
 # STATIC FILES
 # =========================================
 
-# Static files
 STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
@@ -150,6 +161,7 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
 
 # =========================================
 # DEFAULT PRIMARY KEY
@@ -168,11 +180,22 @@ SESSION_COOKIE_AGE = 86400
 
 SESSION_SAVE_EVERY_REQUEST = True
 
-
-# =========================================
-# SECURITY SETTINGS
-# =========================================
-
 CSRF_COOKIE_HTTPONLY = True
 
 SESSION_COOKIE_HTTPONLY = True
+
+
+# =========================================
+# PRODUCTION SECURITY SETTINGS
+# =========================================
+
+SECURE_SSL_REDIRECT = not DEBUG
+
+SESSION_COOKIE_SECURE = not DEBUG
+
+CSRF_COOKIE_SECURE = not DEBUG
+
+SECURE_HSTS_SECONDS = 31536000 if not DEBUG else 0
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
